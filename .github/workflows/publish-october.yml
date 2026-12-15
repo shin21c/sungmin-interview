@@ -1,0 +1,28 @@
+name: Publish October newsletter images
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-october.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Extract newsletter images
+        run: |
+          set -e
+          unzip -o '성민소식지_10월호_최종이미지업로드.zip' 'newsletter-pages/*'
+          test -f newsletter-pages/10-01.webp
+          test -f newsletter-pages/10-07.webp
+      - name: Commit original images
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add newsletter-pages/10-0*.webp
+          git diff --cached --quiet || (git commit -m 'Publish October newsletter original pages' && git push)
